@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -186,7 +187,7 @@ class ComposeActivity : ComponentActivity() {
     Row(Modifier.fillMaxWidth().padding(bottom = 10.dp).shadow(9.dp, RoundedCornerShape(21.dp)).clip(RoundedCornerShape(21.dp))
         .background(Brush.linearGradient(listOf(Color(0xDD20243A), Color(0xCC151827))))
         .border(1.dp, Color(0x333D80C9), RoundedCornerShape(21.dp)).clickable(onClick = onClick).padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(45.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF744CE0), Color(0xFF287E9E))), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(45.dp).clip(RoundedCornerShape(15.dp)).background(Brush.linearGradient(listOf(Color(0xFF744CE0), Color(0xFF287E9E)))), contentAlignment = Alignment.Center) {
             Icon(icon, null, tint = Color.White, modifier = Modifier.size(23.dp))
         }
         Spacer(Modifier.width(13.dp)); Column(Modifier.weight(1f)) {
