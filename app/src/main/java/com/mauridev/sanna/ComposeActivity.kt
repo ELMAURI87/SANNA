@@ -4,6 +4,8 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
 import android.provider.Settings
 import android.text.InputType
 import android.widget.EditText
@@ -52,15 +54,26 @@ class ComposeActivity : ComponentActivity() {
                 onPause = { SpeechQueue.get(this).pause() }, onResume = { SpeechQueue.get(this).resume() },
                 onStop = { SpeechQueue.get(this).stop() }, onThreshold = { thresholdDialog() },
                 onGemini = { geminiDialog() }, onPrivacy = { privacyDialog() },
-                onService = {
-                    try {
-                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(Intent(this, HandsFreeService::class.java))
-                        else startService(Intent(this, HandsFreeService::class.java))
-                        statusText = "Servicio manual activo; sin wake word continuo."
-                    } catch (_: Exception) { statusText = "No se pudo iniciar el servicio." }
-                })
+                onService = { startVoiceService() })
         } }
     }
+    private fun startVoiceService() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 701)
+            return
+        }
+        try {
+            val service = Intent(this, VoiceCommandService::class.java)
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(service) else startService(service)
+            statusText = "Control por voz preparado. Tras cada lectura escucharé durante 8 segundos."
+        } catch (e: Exception) { statusText = "No se pudo iniciar el micrófono: " + (e.message ?: "permiso o restricción de Android") }
+    }
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 701 && grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) startVoiceService()
+        else if (requestCode == 701) statusText = "Permiso de micrófono denegado. No se pueden escuchar comandos."
+    }
+
     private fun thresholdDialog() {
         val input = EditText(this).apply { inputType = InputType.TYPE_CLASS_NUMBER; setText(threshold.toString()) }
         AlertDialog.Builder(this).setTitle("Umbral de mensaje largo").setMessage("Configura el número de caracteres para considerar largo un mensaje.")
@@ -118,7 +131,7 @@ class ComposeActivity : ComponentActivity() {
                     SettingsItem3D(Icons.Rounded.Tune, "Umbral largo: $threshold caracteres", "Define cuándo una vista previa se considera extensa", onThreshold)
                     SettingsItem3D(Icons.Rounded.AutoAwesome, "Configurar Gemini (opcional)", "Clave protegida; uso bajo tu decisión", onGemini)
                     SettingsItem3D(Icons.Rounded.History, "Historial local y privacidad", "Consulta o elimina los datos locales", onPrivacy)
-                    SettingsItem3D(Icons.Rounded.Mic, "Iniciar servicio manual en primer plano", "Servicio manual; no incluye palabra de activación", onService)
+                    SettingsItem3D(Icons.Rounded.Mic, "Iniciar servicio manual en primer plano", "Escucha comandos durante 8 segundos después de cada lectura", onService)
                     Spacer(Modifier.height(16.dp))
                     Text("Solo se procesa la vista previa que Android expone. No se leen chats completos, mensajes eliminados ni archivos multimedia. Gemini no se invoca automáticamente en esta versión.",
                         color = TextMuted, fontSize = 12.sp, lineHeight = 18.sp, modifier = Modifier.padding(horizontal = 4.dp))
