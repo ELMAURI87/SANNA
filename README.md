@@ -2,30 +2,26 @@
 
 Asistente de voz Android independiente para lectura inteligente de notificaciones.
 
-## Objetivo
+## Objetivo y requisitos
 
-MauriAsist lee notificaciones compatibles en español y utiliza Gemini de forma opcional para resumir o analizar mensajes largos, en lugar de leerlos íntegramente.
+MauriAsist procesa vistas previas de notificaciones compatibles en español. Los mensajes cortos se leen con TTS; los largos reciben un fallback local en esta base inicial. Gemini es opcional y la API key se almacena cifrada mediante Android Keystore.
 
-## Requisitos principales
+- Notificaciones WhatsApp y Telegram mediante Notification Listener.
+- TTS en español con controles de pausa, reanudación y detención.
+- Umbral configurable para mensajes largos y almacenamiento local básico.
+- Servicio foreground de micrófono opt-in; no se ha implementado detección continua de wake word.
+- No se puede asumir acceso al chat completo, mensajes eliminados ni archivos multimedia: Android solo expone lo incluido en la notificación.
 
-- Lectura de notificaciones de WhatsApp y Telegram mediante Notification Listener.
-- TTS en español y controles de reproducción.
-- Mensajes cortos: lectura literal.
-- Mensajes largos: resumen hablado o análisis con Gemini cuando el usuario haya configurado su propia API key.
-- Descubrimiento dinámico de modelos Gemini compatibles con `generateContent`; comprobar disponibilidad y precios actuales, priorizando modelos con nivel gratuito y sin asumir que una cuota gratuita está garantizada.
-- No fijar modelos obsoletos ni nombres de modelos sin verificarlos.
-- API key protegida con Android Keystore; nunca subir secretos al repositorio.
-- Fallback local cuando Gemini no esté disponible.
-- Respuestas por RemoteInput solo cuando Android exponga una acción compatible y con confirmación del usuario.
-- Controles de micrófono transparentes, permisos explícitos y servicio foreground cuando corresponda.
-- No afirmar que se puede leer el contenido completo de chats, mensajes eliminados o archivos multimedia cuando Android solo expone una vista previa de notificación.
+## Estado real de esta importación
 
-## Seguridad y privacidad
+El código base procedente del ZIP del propietario se ha incorporado a este repositorio. La conexión de Gemini al flujo de notificaciones, el consentimiento por notificación, la selección automática verificada de modelos/precios y la respuesta mediante RemoteInput siguen pendientes. La clase cliente Gemini es una base HTTP, no una integración completa de producto. No se afirma que esas funciones estén terminadas.
 
-- No incluir claves API, contraseñas, keystores ni datos personales en Git.
-- Informar al usuario antes de enviar el texto de una notificación a Gemini.
-- Permitir desactivar Gemini por aplicación y borrar el historial local.
+El nivel gratuito de un modelo, si existe según la documentación vigente, no garantiza cuota disponible para cada proyecto. No se debe enviar contenido a Gemini sin consentimiento explícito.
 
-## Estado
+## Compilar
 
-Repositorio inicializado. El código de la aplicación, las pruebas y el flujo de compilación deben añadirse y validarse antes de publicar una APK.
+Requiere JDK 17 y Android SDK 35. El workflow de GitHub Actions ejecuta tests y genera una APK debug como artefacto cuando la compilación termina correctamente. No se ha validado todavía en un dispositivo físico.
+
+## Seguridad
+
+No subir API keys, keystores, contraseñas ni datos privados. La APK debug no es una versión de distribución firmada de forma permanente.
